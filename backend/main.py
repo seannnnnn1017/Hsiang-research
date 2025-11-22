@@ -22,21 +22,23 @@ class ChatRequest(BaseModel):
 
 
 LM_STUDIO_URL = "http://localhost:1234/v1/chat/completions"
-MODEL_NAME = "meta-llama-3.1-8b-instruct"   # 例如： "qwen2.5:7b"
+MODEL_NAME = "ibm/granite-3.1-8b"   # 例如： "qwen2.5:7b"
 
 @app.post("/chat")
 def chat(req: ChatRequest):
 
     # system prompt：告知模型標記規則
     system_prompt = (
-        "不准使用簡體字。請用繁體中文回答。"
-        "你是一個對話型助理。使用者會在輸入中使用標記："
-        "使用 $...$ 表示 Markdown 內容（包含行內或區塊），"
-        "使用 %%...%% 表示 LaTeX（僅純 LaTeX 數學或公式）。\n\n"
+        "你是一個對話型助理。"
+        "可以使用 $...$ 表示 Markdown 內容（包含行內或區塊），"
+        "可以使用 %%...%% 表示 LaTeX（僅純 LaTeX 數學或公式）。\n\n"
         "回覆時請保留並回傳這些標記原文，不要移除或轉換成其他符號；"
         "對於 LaTeX，僅在 %% %% 內輸出純 LaTeX 內容；"
         "不要在回覆中額外解釋標記規則或插入多餘格式。"
+        "一律使用『繁體中文』或英文作答，且禁止使用任何簡體字。"
+        "不用要回覆任何關於標記規則的說明，直接進入對話內容。"
     )
+
 
     payload = {
         "model": MODEL_NAME,
@@ -50,6 +52,7 @@ def chat(req: ChatRequest):
             ],
         ]
     }
+
 
     res = requests.post(LM_STUDIO_URL, json=payload)
     data = res.json()
